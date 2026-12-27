@@ -1339,6 +1339,23 @@ export async function getOllamaModels(): Promise<OllamaModelOption[]> {
     return models;
 }
 
+export type SubscriptionCliStatus = Record<"codex-subscription" | "claude-subscription", boolean>;
+
+export async function getSubscriptionCliStatus(): Promise<SubscriptionCliStatus> {
+    const { providers } = await apiRequest<{ providers: SubscriptionCliStatus }>(
+        "settings.keys", "/models/subscriptions",
+    );
+    return providers;
+}
+
+export async function startSubscriptionCliLogin(
+    provider: keyof SubscriptionCliStatus,
+): Promise<void> {
+    await apiRequest("settings.keys", `/models/subscriptions/${provider}/login`, {
+        method: "POST",
+    });
+}
+
 export async function getConfiguredModels(): Promise<ConfiguredModelOption[]> {
     const { models } = await apiRequest<{ models: ConfiguredModelOption[] }>(
         "settings.keys", "/models/configured",

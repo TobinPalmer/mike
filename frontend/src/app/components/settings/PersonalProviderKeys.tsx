@@ -27,6 +27,7 @@ import { useUserProfile } from "@/app/contexts/UserProfileContext";
 import { type ApiKeyProvider } from "@/app/lib/mikeApi";
 import { isProviderOffered } from "@/app/lib/offeredProviders";
 import { reportFault } from "@/app/lib/userFacingError";
+import { SubscriptionCliSettings } from "./SubscriptionCliSettings";
 
 /**
  * A provider is listed as saved once the user has saved their own key for it. It
@@ -303,6 +304,7 @@ export function PersonalProviderKeys({
     return (
         <div className="@container space-y-8">
             {intro}
+            <SubscriptionCliSettings />
             {PROVIDER_SECTIONS.map((section) => {
                 // While the profile loads, which providers are active is not
                 // known yet: every card waits in the second section.

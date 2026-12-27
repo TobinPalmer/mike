@@ -41,6 +41,7 @@ export const MISTRAL_MID_MODELS = [
 export const CLAUDE_LOW_MODELS = ["claude-haiku-4-5"] as const;
 export const GEMINI_LOW_MODELS = ["gemini-3.5-flash-lite"] as const;
 export const OPENAI_LOW_MODELS = ["gpt-6-luna"] as const;
+export const SUBSCRIPTION_CLI_MODELS = ["codex-subscription/default", "claude-subscription/default"] as const;
 export const MISTRAL_LOW_MODELS = ["mistral-small-2603"] as const;
 
 const STANDARD_REASONING_LEVELS: readonly ReasoningLevel[] =
@@ -152,6 +153,7 @@ const ALL_MODELS = new Set<string>([
     ...GEMINI_LOW_MODELS,
     ...OPENAI_LOW_MODELS,
     ...MISTRAL_LOW_MODELS,
+    ...SUBSCRIPTION_CLI_MODELS,
 ]);
 
 /** Every statically catalogued model id, for callers that offer a model picker. */
@@ -181,6 +183,8 @@ export function disownsReplayedToolRecord(model: string): boolean {
 // ---------------------------------------------------------------------------
 
 export function providerForModel(model: string): Provider {
+    if (model.startsWith("codex-subscription/")) return "openai";
+    if (model.startsWith("claude-subscription/")) return "claude";
     // Deployment-declared models win over the prefix rules so an operator can
     // name a self-hosted endpoint whatever they like.
     const configured = getConfiguredModel(model);

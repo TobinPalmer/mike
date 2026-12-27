@@ -10,6 +10,7 @@ import type {
 import { REASONING_LEVELS } from "./types";
 import { isDesktopBackend } from "../desktop";
 import { recordModelUsage } from "./usageRecorder";
+import { completeWithCli, isCliModel, streamWithCli } from "./cliProviders";
 
 export { ollamaAuthHeaders } from "./providerConfig";
 export { bedrockModelSupportsCachePoint } from "./models";
@@ -87,6 +88,7 @@ export async function streamWithProvider(
     },
   };
   const pi = isDesktopBackend();
+  if (isCliModel(params.model)) return streamWithCli(tracked);
   const layer = await modelLayer();
   try {
     return await layer.stream(tracked);
@@ -193,5 +195,6 @@ export async function completeWithProvider(
         params.onUsage?.(usage);
       }
     : params.onUsage;
+  if (isCliModel(params.model)) return completeWithCli(onUsage ? { ...params, onUsage } : params);
   return (await modelLayer()).complete(onUsage ? { ...params, onUsage } : params);
 }

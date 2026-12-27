@@ -35,6 +35,8 @@ const direct = (option: Omit<ModelOption, "source">): ModelOption => ({
 
 /** The direct-provider models every picker offers. */
 export const MODELS: readonly ModelOption[] = [
+  direct({ id: "claude-subscription/default", label: "Claude subscription", group: "Claude subscription" }),
+  direct({ id: "claude-subscription/default", label: "Claude subscription", group: "Claude subscription" }),
   direct({ id: "claude-fable-5-1", label: "Claude Fable 5.1", group: "Anthropic" }),
   direct({ id: "claude-opus-5-5", label: "Claude Opus 5.5", group: "Anthropic" }),
   direct({ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", group: "Anthropic" }),
@@ -43,6 +45,8 @@ export const MODELS: readonly ModelOption[] = [
   direct({ id: "gpt-6-astra", label: "GPT-6 Astra", group: "OpenAI" }),
   direct({ id: "gpt-6.1-sol", label: "GPT-6.1 Sol", group: "OpenAI" }),
   direct({ id: "gpt-6-luna", label: "GPT-6 Luna", group: "OpenAI" }),
+  direct({ id: "codex-subscription/default", label: "ChatGPT subscription", group: "ChatGPT subscription" }),
+  direct({ id: "codex-subscription/default", label: "ChatGPT subscription", group: "ChatGPT subscription" }),
   direct({ id: "mistral-large-4", label: "Mistral Large 4 (Preview)", group: "Mistral AI" }),
   direct({ id: "mistral-medium-3-5", label: "Mistral Medium 3.5", group: "Mistral AI" }),
   direct({ id: "mistral-small-2603", label: "Mistral Small 4", group: "Mistral AI" }),
@@ -216,7 +220,7 @@ const MODEL_NAME_ACRONYMS: Record<string, string> = {
 export function modelDisplayName(modelId: string): string {
   const normalized = modelId
     .replace(
-      /^(?:openrouter|vercel|opencode-go|bedrock|azure-foundry|azure|vertex|xai|custom|ollama)\//,
+      /^(?:openrouter|vercel|opencode-go|bedrock|azure-foundry|azure|vertex|xai|custom|ollama|claude-subscription|codex-subscription)\//,
       "",
     )
     .split("/")
@@ -421,7 +425,9 @@ export type ModelProvider =
   | "openai"
   | "mistral"
   | RouterSlug
-  | "ollama";
+  | "ollama"
+  | "claude-subscription"
+  | "codex-subscription";
 
 /** Key providers that serve chat models (CourtListener does not). */
 const MODEL_KEY_PROVIDERS = [
@@ -451,6 +457,8 @@ export type ProviderKeyStates = Partial<
 >;
 
 export function modelGroupToProvider(group: ModelOption["group"]): ModelProvider {
+  if (group === "Claude subscription") return "claude-subscription";
+  if (group === "ChatGPT subscription") return "codex-subscription";
   if (group === "Anthropic") return "claude";
   if (group === "OpenAI") return "openai";
   if (group === "Mistral AI") return "mistral";
@@ -463,6 +471,8 @@ export function modelGroupToProvider(group: ModelOption["group"]): ModelProvider
 
 /** The key provider that serves a model id, or null for an unknown id. */
 export function getModelProvider(modelId: string): ModelProvider | null {
+  if (modelId.startsWith("claude-subscription/")) return "claude-subscription";
+  if (modelId.startsWith("codex-subscription/")) return "codex-subscription";
   if (modelId.startsWith("ollama/")) return "ollama"; // dynamic, not in the static list
   const router = routerForModelId(modelId);
   if (router) return router;
@@ -477,7 +487,7 @@ export function isProviderAvailable(
   provider: ModelProvider,
   keys: ProviderKeyStates,
 ): boolean {
-  if (provider === "ollama") return true; // local, no key needed
+  if (provider === "ollama" || provider === "claude-subscription" || provider === "codex-subscription") return true; // local CLI owns auth
   return !!keys[provider]?.configured && keys[provider]?.enabled !== false;
 }
 
@@ -509,6 +519,8 @@ const PROVIDER_NAMES: Record<
   xai: { name: "xAI" },
   custom: { name: "OpenAI-compatible endpoint" },
   ollama: { name: "Local", product: "Ollama" },
+  "claude-subscription": { name: "Claude", product: "Subscription" },
+  "codex-subscription": { name: "ChatGPT", product: "Subscription" },
 };
 
 /**

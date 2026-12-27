@@ -52,7 +52,11 @@ export const MODEL_PRICES: Readonly<Record<string, ModelPrice>> = {
 };
 
 /** Catalogue models the provider's pricing page gives no price for. */
-export const UNPRICED_CATALOGUE_MODELS: readonly string[] = ["mistral-medium-3-5"];
+export const UNPRICED_CATALOGUE_MODELS: readonly string[] = [
+    "mistral-medium-3-5",
+    "codex-subscription/default",
+    "claude-subscription/default",
+];
 
 const CLOUD_VENDOR_PREFIX = /^(?:[a-z]+(?:-[a-z]+)*\.)?(?:anthropic|openai|google|mistral)\./;
 

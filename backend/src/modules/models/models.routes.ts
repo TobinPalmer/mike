@@ -27,6 +27,7 @@ import {
     listXaiModels,
 } from "./models.service";
 import { type CatalogFailure, type CatalogResult } from "./models.types";
+import { startSubscriptionCliLogin, subscriptionCliStatus, type CliProvider } from "../../lib/llm/cliProviders";
 
 export const modelsRouter = Router();
 
@@ -94,6 +95,22 @@ async function sendCatalog(
 // GET /models/ollama
 modelsRouter.get("/ollama", requireAuth, asyncRoute(async (_req, res) => {
     res.json({ models: await listOllamaModels() });
+}));
+
+// Subscription authentication is owned by the official local CLI. Mike only
+// reports whether the executable exists and starts its browser login flow.
+modelsRouter.get("/subscriptions", requireAuth, asyncRoute(async (_req, res) => {
+    res.json({ providers: await subscriptionCliStatus() });
+}));
+
+modelsRouter.post("/subscriptions/:provider/login", requireAuth, asyncRoute(async (req, res) => {
+    const provider = req.params.provider as CliProvider;
+    if (provider !== "codex-subscription" && provider !== "claude-subscription") {
+        res.status(404).json({ code: "unknown_subscription_provider" });
+        return;
+    }
+    await startSubscriptionCliLogin(provider);
+    res.status(202).json({ started: true });
 }));
 
 // GET /models/configured
